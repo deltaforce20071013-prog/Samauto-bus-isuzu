@@ -3,101 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SamAuto / Isuzu HC-40 — 100x100m Sinov</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: none;
+  <title>SamAuto / Isuzu HC-40</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
     }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #1a232e;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #fff;
-    }
-    canvas { display: block; width: 100%; height: 100%; }
-
-    .hud-top {
-      position: fixed;
-      top: 10px; left: 10px; right: 10px;
-      display: flex; justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 10;
-    }
-    .dash {
-      background: rgba(15, 23, 34, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 14px; padding: 8px 14px;
-      display: flex; align-items: center; gap: 14px;
-    }
-    .speed-box { text-align: center; min-width: 68px; }
-    .speed-val { font-size: 28px; font-weight: 800; line-height: 1; color: #38bdf8; }
-    .speed-unit { font-size: 10px; opacity: 0.75; letter-spacing: 1px; }
-    .rpm-wrap { width: 92px; }
-    .rpm-label { font-size: 10px; opacity: 0.8; margin-bottom: 4px; display: flex; justify-content: space-between; }
-    .rpm-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
-    .rpm-fill { height: 100%; width: 15%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); }
-    .status-badge {
-      background: rgba(15, 23, 34, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 12px; padding: 7px 11px; font-size: 12px; max-width: 48%; text-align: right;
-    }
-
-    .controls-left { position: fixed; left: 14px; bottom: 18px; display: flex; gap: 12px; z-index: 20; }
-    .btn-ctrl {
-      width: 72px; height: 72px; border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.28); background: rgba(15, 23, 34, 0.62);
-      color: #fff; font-size: 26px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .btn-ctrl.active { background: rgba(56, 189, 248, 0.78); border-color: #fff; transform: scale(0.93); }
-
-    .controls-right { position: fixed; right: 14px; bottom: 18px; display: flex; align-items: flex-end; gap: 12px; z-index: 20; }
-    .gearbox {
-      background: rgba(15, 23, 34, 0.78); backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 8px;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-    }
-    .gear-title { font-size: 9px; letter-spacing: 1px; opacity: 0.7; text-transform: uppercase; }
-    .gear-grid {
-      display: grid; grid-template-columns: repeat(4, 34px); grid-template-rows: 30px 18px 30px;
-      gap: 3px; align-items: center; justify-items: center;
-    }
-    .gate-h {
-      grid-column: 1 / 5; grid-row: 2; width: 100%; height: 10px; border-radius: 6px;
-      background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 700; color: #cbd5e1;
-    }
-    .gate-h.active { background: rgba(234, 179, 8, 0.6); color: #fff; }
-    .gear-btn {
-      width: 32px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(255,255,255,0.08); color: #e2e8f0; font-size: 13px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .gear-btn.active { background: #22c55e; border-color: #fff; color: #052e16; }
-    .gear-btn.rev.active { background: #ef4444; color: #fff; }
-
-    .pedals { display: flex; gap: 10px; align-items: flex-end; }
-    .pedal {
-      width: 58px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.25);
-      background: rgba(15, 23, 34, 0.7); color: #fff; font-size: 11px; font-weight: 800;
-      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;
-    }
-    .pedal-brake { height: 76px; border-color: rgba(239, 68, 68, 0.6); }
-    .pedal-brake.active { background: rgba(239, 68, 68, 0.78); transform: translateY(4px); }
-    .pedal-gas { height: 104px; border-color: rgba(34, 197, 94, 0.6); }
-    .pedal-gas.active { background: rgba(34, 197, 94, 0.78); transform: translateY(4px); }
-  </style>
+  </script>
 </head>
 <body>
+  <div id="loadingScreen">
+    <div class="loader-title">SamAuto / Isuzu HC-40</div>
+    <div class="loader-sub" id="loaderMsg">Yuklanmoqda...</div>
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    <div class="loader-pct" id="loaderPct">0%</div>
+    <button class="retry-btn" id="retryBtn">Qayta yuklash</button>
+  </div>
+
   <div class="hud-top">
     <div class="dash">
       <div class="speed-box">
@@ -109,7 +34,14 @@
         <div class="rpm-bar"><div class="rpm-fill" id="rpmFill"></div></div>
       </div>
     </div>
-    <div class="status-badge" id="statusText">Model yuklanmoqda...</div>
+    <div class="hud-right">
+      <div class="status-badge" id="statusText">Tayyor</div>
+      <div class="mini-actions">
+        <button class="mini-btn" id="flipSpinBtn">Balon ↻</button>
+        <button class="mini-btn" id="flipSteerBtn">Rul ⇄</button>
+        <button class="mini-btn" id="resetPosBtn">Markaz</button>
+      </div>
+    </div>
   </div>
 
   <div class="controls-left">
@@ -121,13 +53,13 @@
     <div class="gearbox">
       <div class="gear-title">Uzatma qutisi</div>
       <div class="gear-grid">
-        <div class="gear-btn" data-gear="1" style="grid-column:1; grid-row:1;">1</div>
-        <div class="gear-btn" data-gear="3" style="grid-column:2; grid-row:1;">3</div>
-        <div class="gear-btn" data-gear="5" style="grid-column:3; grid-row:1;">5</div>
-        <div class="gear-btn rev" data-gear="R" style="grid-column:4; grid-row:1;">R</div>
+        <div class="gear-btn" data-gear="1" style="grid-column:1;grid-row:1;">1</div>
+        <div class="gear-btn" data-gear="3" style="grid-column:2;grid-row:1;">3</div>
+        <div class="gear-btn" data-gear="5" style="grid-column:3;grid-row:1;">5</div>
+        <div class="gear-btn rev" data-gear="R" style="grid-column:4;grid-row:1;">R</div>
         <div class="gate-h active" data-gear="N">N (NEYTRAL)</div>
-        <div class="gear-btn" data-gear="2" style="grid-column:1; grid-row:3;">2</div>
-        <div class="gear-btn" data-gear="4" style="grid-column:2; grid-row:3;">4</div>
+        <div class="gear-btn" data-gear="2" style="grid-column:1;grid-row:3;">2</div>
+        <div class="gear-btn" data-gear="4" style="grid-column:2;grid-row:3;">4</div>
       </div>
     </div>
     <div class="pedals">
@@ -136,246 +68,6 @@
     </div>
   </div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-    const MODEL_URL = './bus.glb';
-    const statusEl = document.getElementById('statusText');
-    const speedEl = document.getElementById('speedText');
-    const gearEl = document.getElementById('gearText');
-    const rpmFillEl = document.getElementById('rpmFill');
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x8ec5fc);
-    scene.fog = new THREE.Fog(0x8ec5fc, 45, 130);
-
-    const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 250);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(innerWidth, innerHeight);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    document.body.appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.3));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
-    dirLight.position.set(30, 50, 25);
-    scene.add(dirLight);
-
-    // 100x100m karta
-    const mapSize = 100;
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(mapSize, mapSize),
-      new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.9 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    scene.add(ground);
-
-    const grid = new THREE.GridHelper(mapSize, 20, 0xfacc15, 0x64748b);
-    grid.position.y = 0.02;
-    scene.add(grid);
-
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
-    const walls = [
-      [new THREE.BoxGeometry(mapSize, 1.2, 0.6), 0, 0.6, -mapSize / 2],
-      [new THREE.BoxGeometry(mapSize, 1.2, 0.6), 0, 0.6,  mapSize / 2],
-      [new THREE.BoxGeometry(0.6, 1.2, mapSize), -mapSize / 2, 0.6, 0],
-      [new THREE.BoxGeometry(0.6, 1.2, mapSize),  mapSize / 2, 0.6, 0],
-    ];
-    walls.forEach(([geo, x, y, z]) => {
-      const w = new THREE.Mesh(geo, wallMat);
-      w.position.set(x, y, z);
-      scene.add(w);
-    });
-
-    const busGroup = new THREE.Group();
-    scene.add(busGroup);
-
-    const frontSteerPivots = [];
-    const allWheelSpinners = [];
-
-    function createPlaceholderBus() {
-      const group = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(2.3, 2.5, 6.2),
-        new THREE.MeshStandardMaterial({ color: 0xfacc15 })
-      );
-      body.position.y = 1.65;
-      group.add(body);
-
-      [
-        [-1.15, 0.45,  1.9, true],
-        [ 1.15, 0.45,  1.9, true],
-        [-1.15, 0.45, -1.9, false],
-        [ 1.15, 0.45, -1.9, false],
-      ].forEach(([x, y, z, isFront]) => {
-        const steerPivot = new THREE.Group();
-        steerPivot.position.set(x, y, z);
-        const wheel = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.45, 0.45, 0.35, 16),
-          new THREE.MeshStandardMaterial({ color: 0x111827 })
-        );
-        wheel.rotation.z = Math.PI / 2;
-        steerPivot.add(wheel);
-        group.add(steerPivot);
-        if (isFront) frontSteerPivots.push(steerPivot);
-        allWheelSpinners.push(wheel);
-      });
-      return group;
-    }
-
-    const placeholder = createPlaceholderBus();
-    busGroup.add(placeholder);
-
-    new GLTFLoader().load(
-      MODEL_URL,
-      (gltf) => {
-        busGroup.remove(placeholder);
-        frontSteerPivots.length = 0;
-        allWheelSpinners.length = 0;
-
-        const model = gltf.scene;
-        const box = new THREE.Box3().setFromObject(model);
-        const size = new THREE.Vector3();
-        box.getSize(size);
-        const maxDim = Math.max(size.x, size.y, size.z);
-        if (maxDim > 15 || maxDim < 2) model.scale.setScalar(7.0 / maxDim);
-
-        const groundedBox = new THREE.Box3().setFromObject(model);
-        model.position.y -= groundedBox.min.y;
-
-        model.traverse((obj) => {
-          const n = (obj.name || '').toLowerCase();
-          if (n.includes('wheel') || n.includes('balon') || n.includes('tire') || n.includes('koleso')) {
-            allWheelSpinners.push(obj);
-            if (n.includes('front') || n.includes('fl') || n.includes('fr') || n.includes('old')) {
-              const pivot = new THREE.Group();
-              obj.parent.add(pivot);
-              pivot.position.copy(obj.position);
-              pivot.quaternion.copy(obj.quaternion);
-              obj.position.set(0, 0, 0);
-              obj.quaternion.identity();
-              pivot.add(obj);
-              frontSteerPivots.push(pivot);
-            }
-          }
-        });
-
-        busGroup.add(model);
-        statusEl.textContent = `bus.glb yuklandi (${allWheelSpinners.length} balon)`;
-      },
-      undefined,
-      () => { statusEl.textContent = 'bus.glb topilmadi — vaqtinchalik avtobus'; }
-    );
-
-    const input = { left: false, right: false, gas: false, brake: false };
-    function bindHold(el, key) {
-      const pointers = new Set();
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        el.setPointerCapture(e.pointerId);
-        pointers.add(e.pointerId);
-        input[key] = true;
-        el.classList.add('active');
-      });
-      const up = (e) => {
-        pointers.delete(e.pointerId);
-        if (!pointers.size) { input[key] = false; el.classList.remove('active'); }
-      };
-      el.addEventListener('pointerup', up);
-      el.addEventListener('pointercancel', up);
-      el.addEventListener('lostpointercapture', up);
-    }
-    bindHold(btnLeft, 'left');
-    bindHold(btnRight, 'right');
-    bindHold(btnGas, 'gas');
-    bindHold(btnBrake, 'brake');
-
-    const GEARS = {
-      R: { maxSpeed: -4.5, accel: 3.2 },
-      N: { maxSpeed: 0,    accel: 0 },
-      1: { maxSpeed: 4.5,  accel: 4.8 },
-      2: { maxSpeed: 8.5,  accel: 3.9 },
-      3: { maxSpeed: 13.0, accel: 3.0 },
-      4: { maxSpeed: 17.5, accel: 2.2 },
-      5: { maxSpeed: 22.0, accel: 1.6 },
-    };
-    let currentGear = 'N';
-    function setGear(g) {
-      currentGear = g;
-      gearEl.textContent = `UZATMA: ${g}`;
-      document.querySelectorAll('[data-gear]').forEach((b) => b.classList.toggle('active', b.dataset.gear === g));
-    }
-    document.querySelectorAll('[data-gear]').forEach((b) => {
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); setGear(b.dataset.gear); });
-    });
-
-    let speed = 0, heading = 0, steerAngle = 0;
-    const maxSteer = 0.52, wheelBase = 3.8;
-    const clock = new THREE.Clock();
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-
-      const targetSteer = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-      steerAngle = THREE.MathUtils.lerp(steerAngle, targetSteer * maxSteer, dt * 6.5);
-
-      const g = GEARS[currentGear];
-      if (input.brake) {
-        speed = Math.abs(speed) > 0.1 ? speed - Math.sign(speed) * 9.5 * dt : 0;
-      } else if (input.gas && currentGear !== 'N') {
-        speed = currentGear === 'R'
-          ? Math.max(g.maxSpeed, speed - g.accel * dt)
-          : Math.min(g.maxSpeed, speed + g.accel * dt);
-      } else {
-        speed *= Math.pow(0.45, dt);
-        if (Math.abs(speed) < 0.03) speed = 0;
-      }
-
-      if (Math.abs(speed) > 0.05) heading += (speed / wheelBase) * Math.tan(steerAngle) * dt;
-
-      busGroup.position.x += Math.sin(heading) * speed * dt;
-      busGroup.position.z += Math.cos(heading) * speed * dt;
-
-      const limit = mapSize / 2 - 4;
-      busGroup.position.x = THREE.MathUtils.clamp(busGroup.position.x, -limit, limit);
-      busGroup.position.z = THREE.MathUtils.clamp(busGroup.position.z, -limit, limit);
-      busGroup.rotation.y = heading;
-
-      frontSteerPivots.forEach((p) => { p.rotation.y = steerAngle; });
-      const spinDelta = (speed * dt) / 0.45;
-      allWheelSpinners.forEach((w) => { w.rotation.x += spinDelta; });
-
-      speedEl.textContent = Math.round(Math.abs(speed) * 3.6);
-      const rpmPct = currentGear === 'N'
-        ? (input.gas ? 85 : 15)
-        : Math.min(100, 15 + (Math.abs(speed) / Math.abs(g.maxSpeed)) * 85);
-      rpmFillEl.style.width = `${rpmPct}%`;
-
-      const camOffset = new THREE.Vector3(0, 5.2, -11.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), heading);
-      camera.position.lerp(busGroup.position.clone().add(camOffset), dt * 6);
-      camera.lookAt(busGroup.position.x, busGroup.position.y + 1.8, busGroup.position.z);
-
-      renderer.render(scene, camera);
-    }
-
-    addEventListener('resize', () => {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-    });
-
-    animate();
-  </script>
+  <script type="module" src="./game.js"></script>
 </body>
 </html>
